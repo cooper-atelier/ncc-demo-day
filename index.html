@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>π-writing-agent · 路演</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<script src="deck-stage.js"></script>
+<script src="novel-data.js"></script>
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --paper: #FFFFFF;
+    --rice: #F4F1EA;
+    --tile: #3D3D3D;
+    --rule: #1a1a1a;
+    --mute: #8a8a8a;
+  }
+  html, body { margin: 0; padding: 0; background: #000; font-family: "Noto Sans SC", "Inter", sans-serif; }
+
+  deck-stage section {
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+    position: relative;
+    font-feature-settings: "palt";
+  }
+
+  /* ----- Huipai motif: stepped horse-head wall silhouette ----- */
+  .huipai-roof {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+  }
+  .huipai-roof svg { display: block; }
+
+  /* ----- Frame chrome shared ----- */
+  .frame {
+    position: absolute;
+    inset: 0;
+    padding: 100px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deck-meta {
+    position: absolute;
+    top: 56px;
+    left: 100px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tile);
+  }
+  /* On split slides, the deck-meta sits over the TEXT pane only (right or left depending on layout) */
+  .split.video-left ~ .deck-meta,
+  .split.video-left + .deck-meta { left: auto; right: 100px; }
+  .deck-meta .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .deck-meta .mark .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+    display: inline-block;
+  }
+
+  .deck-foot {
+    position: absolute;
+    bottom: 48px;
+    left: 100px;
+    right: 100px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .quote-band {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 32px;
+    line-height: 1.5;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    max-width: 720px;
+  }
+  .quote-band::before {
+    content: "「";
+    margin-right: 4px;
+    color: var(--ink);
+    font-style: normal;
+  }
+  .quote-band::after {
+    content: "」";
+    margin-left: 4px;
+    color: var(--ink);
+    font-style: normal;
+  }
+
+  /* ----- Two-pane layout (video / text) ----- */
+  .split {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+  .split.video-left  { grid-template-columns: 1080px 1fr; }
+  .split.video-right { grid-template-columns: 1fr 1080px; }
+
+  .pane-text {
+    padding: 140px 96px 160px 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    background: var(--paper);
+    position: relative;
+    z-index: 2;
+  }
+  .pane-video {
+    background: #000;
+    position: relative;
+    overflow: hidden;
+  }
+  /* When video is on the LEFT, push deck-meta to the right side; when on RIGHT, keep on left */
+  section:has(.split.video-left) .deck-meta { left: auto; right: 100px; }
+  section:has(.split.video-right) .deck-meta { left: 100px; right: auto; }
+
+  .pane-video video,
+  .pane-video .video-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .video-fallback {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 56px 72px 56px;
+    box-sizing: border-box;
+    color: #d0d0d0;
+    font-family: "JetBrains Mono", monospace;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255,255,255,0.018) 0 14px,
+        rgba(255,255,255,0) 14px 28px
+      ),
+      #000;
+  }
+  .video-fallback .v-tag {
+    font-size: 14px;
+    letter-spacing: 0.24em;
+    color: #6a6a6a;
+    text-transform: uppercase;
+  }
+  .video-fallback .v-stream {
+    font-size: 13px;
+    line-height: 1.85;
+    color: #4a8a4a;
+    white-space: pre;
+    margin-top: 28px;
+    flex: 1;
+    overflow: hidden;
+  }
+  .video-fallback .v-stream .ln { display: block; }
+  .video-fallback .v-stream .gr { color: #5a5a5a; }
+  .video-fallback .v-stream .wh { color: #c8c8c8; }
+  .video-fallback .v-stream .em { color: #f0f0f0; }
+  .video-fallback .v-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #5a5a5a;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* eyebrow / label above title */
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--tile);
+    margin: 0 0 28px 0;
+  }
+  .eyebrow .bar {
+    display: inline-block;
+    width: 36px;
+    height: 1px;
+    background: var(--tile);
+    vertical-align: middle;
+    margin-right: 14px;
+    transform: translateY(-3px);
+  }
+
+  h1.title {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 80px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin: 0 0 36px 0;
+    color: var(--ink);
+  }
+  h2.title {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 58px;
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+    margin: 0 0 32px 0;
+    color: var(--ink);
+  }
+  .subtitle {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 30px;
+    line-height: 1.55;
+    color: var(--tile);
+    border-top: 1px solid var(--ink);
+    padding-top: 24px;
+    margin-top: auto;
+    max-width: 640px;
+  }
+  .subtitle::before {
+    content: "「";
+    color: var(--ink);
+    font-style: normal;
+  }
+  .subtitle::after {
+    content: "」";
+    color: var(--ink);
+    font-style: normal;
+  }
+
+  .body { font-size: 28px; line-height: 1.7; color: var(--ink); margin: 0; }
+  .body + .body { margin-top: 18px; }
+
+  /* ===== Slide 1 - title page (full bleed, no split) ===== */
+  .s1 {
+    background: var(--paper);
+    height: 100%;
+    position: relative;
+  }
+  .s1 .stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 2fr 8fr;
+    height: 100%;
+  }
+  .s1 .right video {
+    object-fit: contain;
+    background: #000;
+  }
+  .s1 .left {
+    padding: 140px 100px 140px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+  .s1 .right {
+    background: var(--ink);
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  .s1 .pi-mark {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 300;
+    color: rgba(255,255,255,0.05);
+    font-size: 520px;
+    line-height: 0.85;
+    position: absolute;
+    bottom: -90px;
+    right: -30px;
+    letter-spacing: -0.04em;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .s1 .right-meta {
+    position: absolute;
+    top: 100px;
+    left: 80px;
+    right: 80px;
+    color: rgba(255,255,255,0.7);
+    font-family: "JetBrains Mono", monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .s1 .right-caption {
+    position: absolute;
+    bottom: 80px;
+    left: 80px;
+    right: 80px;
+    color: rgba(255,255,255,0.85);
+    font-family: "Noto Serif SC", serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 26px;
+    line-height: 1.55;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .s1 .place-stack {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 24px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tile);
+    line-height: 2;
+  }
+  .s1 .place-stack .row { display: flex; gap: 22px; white-space: nowrap; align-items: baseline; }
+  .s1 .place-stack .k { color: var(--mute); width: 110px; flex-shrink: 0; }
+  .s1 .place-stack .row span { white-space: nowrap; }
+  .s1 .deck-title {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 132px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .s1 .deck-title .pi {
+    font-weight: 300;
+    font-style: italic;
+    margin-right: 6px;
+  }
+  .s1 .deck-sub {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 300;
+    font-size: 36px;
+    color: var(--tile);
+    margin-top: 28px;
+    letter-spacing: 0.04em;
+  }
+  .s1 .subtitle {
+    font-family: "Noto Serif SC", serif !important;
+    font-weight: 300 !important;
+    font-style: italic !important;
+    font-size: 30px !important;
+    line-height: 1.55 !important;
+    color: var(--tile) !important;
+    border-top: 1px solid var(--ink) !important;
+    padding-top: 24px !important;
+    margin-top: auto !important;
+    max-width: 640px !important;
+  }
+  .s1 .subtitle::before {
+    content: "「";
+    color: var(--ink);
+    font-style: normal;
+  }
+  .s1 .subtitle::after {
+    content: "」";
+    color: var(--ink);
+    font-style: normal;
+  }
+
+  /* ===== Slide 2 - agent intro (video left) ===== */
+
+  /* ===== Slide 3 - capabilities (video right) - compact list ===== */
+  .cap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 36px;
+    margin: 8px 0 0 0;
+  }
+  .cap {
+    border-top: 1px solid var(--ink);
+    padding-top: 16px;
+  }
+  .cap .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--mute);
+    margin-bottom: 6px;
+  }
+  .cap .name {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+  .cap .desc {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--tile);
+  }
+
+  /* ===== Slide 3 - SSM 图表 ===== */
+  .s3 { background: #000000 !important; color: #f0f0f0; }
+  .s3 .header {
+    position: absolute; top: 0; left:0; right:0;
+    padding: 60px 120px 0 120px;
+    z-index: 5;
+  }
+  .s3 .eyebrow { color: #ffffff; }
+  .s3 .eyebrow::before { background: #ffffff; }
+  .s3 .slide-title { color: #f0f0f0; font-size: 52px; margin-bottom: 0; }
+  .s3 .diagram-wrap {
+    position: absolute;
+    top: 180px; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .s3 .diagram-wrap svg {
+    width: 1400px;
+    height: auto;
+    filter: saturate(0) brightness(1.25);
+    display: block;
+  }
+  .s3 .slide-title { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+  .ssm-quote {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 30px;
+    color: #ffffff;
+    margin-top: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ===== Slide 4 - novel case study ===== */
+  .case-stats {
+    display: flex;
+    gap: 56px;
+    margin: 24px 0 36px 0;
+  }
+  .case-stats .stat .v {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 88px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  /* ===== Slide 4 - stages list ===== */
+  .stage-list {
+    margin: 24px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .stage-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    border-top: 1px solid var(--ink);
+    padding-top: 20px;
+  }
+  .stage-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--mute);
+    width: 36px;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+  .stage-content {
+    flex: 1;
+  }
+  .stage-name {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  .stage-desc {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--tile);
+  }
+
+  /* ===== Slide 4 — video sizing (1916×868) ===== */
+  .stage-video {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+  .stage-video video {
+    width: 1916px;
+    height: 868px;
+    object-fit: cover;
+  }
+
+  /* ===== Slide 2 — Novel Introduction (上下布局) ===== */
+  .s2-novel {
+    display: grid;
+    grid-template-rows: 70% 30%;
+  }
+  .s2-top {
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .s2-top .novel-cover-full {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .s2-bottom {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 40px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s2-bottom .eyebrow {
+    color: rgba(255,255,255,0.7);
+  }
+  .s2-bottom .eyebrow .bar {
+    background: rgba(255,255,255,0.7);
+  }
+  .s2-bottom .title {
+    color: var(--paper);
+    font-size: 48px;
+    margin: 8px 0 16px 0;
+  }
+  .novel-desc {
+    margin-bottom: 20px;
+  }
+  .novel-desc p {
+    font-size: 24px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.9);
+    margin: 0 0 14px 0;
+  }
+  .novel-desc p:last-child {
+    margin-bottom: 0;
+  }
+  .s2-bottom .subtitle {
+    color: rgba(255,255,255,0.6);
+    border-top-color: rgba(255,255,255,0.3);
+  }
+  .s2-bottom .subtitle::before,
+  .s2-bottom .subtitle::after {
+    color: rgba(255,255,255,0.8);
+  }
+  .case-stats .stat .l {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-top: 8px;
+  }
+  .case-row {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+    border-top: 1px solid var(--ink);
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+  .case-row .k {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mute);
+    width: 120px;
+    flex-shrink: 0;
+  }
+  .case-row .v {
+    font-size: 22px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* ===== Slide 5 - OPC loop ===== */
+  .loop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+    margin: 24px 0 0 0;
+    align-items: stretch;
+  }
+  .loop .node {
+    border: 1px solid var(--ink);
+    padding: 18px 18px 16px 18px;
+    position: relative;
+  }
+  .loop .node .k {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 24px;
+    letter-spacing: 0.18em;
+    color: var(--mute);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .loop .node .k .step { color: var(--mute); font-size: 24px; }
+  .loop .node .v {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 26px;
+  }
+  .loop .node.now {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .loop .node.now .k,
+  .loop .node.now .k .step { color: rgba(255,255,255,0.55); }
+
+  .vision-list {
+    margin: 28px 0 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vision-list li {
+    border-top: 1px solid var(--ink);
+    padding: 14px 0;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink);
+    display: flex;
+    gap: 18px;
+  }
+  .vision-list li .n {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    color: var(--mute);
+    letter-spacing: 0.22em;
+    width: 36px;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+
+  .pageno {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    color: var(--mute);
+    letter-spacing: 0.22em;
+  }
+
+  /* ===== Slide 6 - Novel Archive (幻灯片白纸黑墨风格适配) ===== */
+  .s6 { padding: 120px 100px; box-sizing: border-box; background: var(--paper); height: 100%; display: flex; flex-direction: column; }
+  .nv-head { margin-bottom: 36px; }
+  .nv-head .nv-sub { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--mute); letter-spacing: 0.1em; margin-top: 12px; }
+
+  .nv-shell { border: 1px solid var(--ink); background: var(--paper); position: relative; flex: 1; display: flex; flex-direction: column; }
+  .nv-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ink); background: var(--rice); font-size: 12px; color: var(--tile); font-family: "JetBrains Mono", monospace; }
+  .nv-bar .d { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1px solid var(--ink); }
+  .nv-bar .d.r { background: var(--paper); } .nv-bar .d.y { background: var(--mute); } .nv-bar .d.g { background: var(--ink); }
+  .nv-bar .nv-label { margin-left: 12px; color: var(--ink); }
+  .nv-bar .nv-stat { margin-left: auto; color: var(--ink); font-weight: bold; }
+
+  .nv-meta { display: grid; grid-template-columns: repeat(5,1fr); border-bottom: 1px solid var(--ink); }
+  .nv-meta > div { padding: 16px 20px; border-right: 1px solid var(--ink); display: flex; flex-direction: column; gap: 8px; }
+  .nv-meta > div:last-child { border-right: 0; }
+  .nv-meta span { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--mute); letter-spacing: 0.2em; text-transform: uppercase; }
+  .nv-meta b { font-size: 18px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .nv-rail-wrap { padding: 36px 32px; position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .nv-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); letter-spacing: 0.2em; margin-bottom: 12px; font-family: "JetBrains Mono", monospace; }
+  .nv-rail { position: relative; height: 120px; border: 1px solid var(--ink); background: var(--rice); cursor: crosshair; overflow: hidden; }
+
+  .nv-hist { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0; padding: 0; }
+  .nv-hist .bar { flex: 1; background: var(--mute); border-right: 1px solid var(--rice); transition: background 0.15s; min-width: 0; opacity: 0.4; }
+  .nv-hist .bar:hover, .nv-hist .bar.on { background: var(--ink); opacity: 1; }
+
+  .nv-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+  .nv-cursor.on { opacity: 1; }
+  .nv-cursor::before, .nv-cursor::after { content:''; position: absolute; left: -4px; width: 9px; height: 9px; background: var(--paper); border: 1px solid var(--ink); box-sizing: border-box; }
+  .nv-cursor::before { top: -1px; } .nv-cursor::after { bottom: -1px; }
+
+  .nv-tip { position: absolute; pointer-events: none; padding: 8px 14px; background: var(--paper); border: 1px solid var(--ink); font-size: 14px; font-family: "JetBrains Mono", monospace; color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity 0.12s; z-index: 10; transform: translate(-50%, -120%); box-shadow: 4px 4px 0 rgba(0,0,0,0.1); }
+  .nv-tip.on { opacity: 1; }
+  .nv-tip .tt { font-family: "Noto Serif SC", serif; font-weight: 600; margin: 0 8px; }
+  .nv-tip .tc { color: var(--mute); }
+
+  .nv-foot { display: flex; justify-content: space-between; margin-top: 24px; font-size: 13px; color: var(--mute); letter-spacing: 0.18em; font-family: "JetBrains Mono", monospace; }
+
+  /* Reader Overlay */
+  .nv-reader { position: absolute; inset: 0; background: rgba(255,255,255,0.95); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 40px 100px; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(4px); }
+  .nv-reader.on { opacity: 1; pointer-events: auto; }
+  .nv-reader-inner { width: 100%; max-width: 1080px; height: 100%; background: var(--paper); border: 1px solid var(--ink); box-shadow: 12px 12px 0 rgba(0,0,0,0.05); display: flex; flex-direction: column; transform: translateY(20px); transition: transform 0.3s; }
+  .nv-reader.on .nv-reader-inner { transform: translateY(0); }
+
+  .nv-reader-bar { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--ink); background: var(--rice); }
+  .nv-rlabel { margin-left: 12px; font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--ink); }
+  .nv-rstat { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: bold; }
+  .nv-close { background: transparent; border: 1px solid var(--ink); color: var(--ink); padding: 4px 12px; font-size: 12px; cursor: pointer; margin-left: 16px; transition: 0.2s; }
+  .nv-close:hover { background: var(--ink); color: var(--paper); }
+
+  .nv-reader-meta { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--ink); font-size: 14px; color: var(--tile); }
+  .nv-reader-meta b { color: var(--ink); font-weight: 600; }
+  .nv-spd { margin-left: auto; display: flex; border: 1px solid var(--ink); }
+  .nv-spd button { background: transparent; border: none; border-right: 1px solid var(--ink); color: var(--mute); padding: 4px 12px; font-size: 12px; cursor: pointer; }
+  .nv-spd button:last-child { border-right: none; }
+  .nv-spd button.on, .nv-spd button:hover { background: var(--ink); color: var(--paper); }
+
+  .nv-reader-body { flex: 1; overflow-y: auto; padding: 60px 80px; font-family: "Noto Serif SC", serif; font-size: 22px; line-height: 2.2; color: var(--ink); }
+  .nv-reader-body p { margin-bottom: 1.5em; text-indent: 2em; }
+  .nv-reader-body .nv-cur { display: inline-block; width: 10px; height: 1.1em; background: var(--ink); vertical-align: -0.15em; margin-left: 4px; animation: blink 1s steps(2) infinite; }
+
+  .nv-reader-foot { display: flex; align-items: center; gap: 24px; padding: 16px 24px; border-top: 1px solid var(--ink); background: var(--rice); }
+  .nv-nav { background: transparent; border: 1px solid var(--ink); color: var(--ink); padding: 6px 16px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+  .nv-nav:hover { background: var(--ink); color: var(--paper); }
+  .nv-prog { flex: 1; height: 2px; background: var(--tile); position: relative; }
+  .nv-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width 0.2s; }
+
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 1 - 扉页 / 黟县背景 / 番茄网签约                          -->
+  <!-- ============================================================ -->
+  <section data-label="01 扉页">
+    <div class="s1">
+      <div class="stage">
+        <div class="left">
+          <div>
+            <div class="place-stack">
+              <div class="row"><span class="k">现 场</span><span>黄山 · 黟县</span></div>
+              <div class="row"><span class="k">语 境</span><span>NCC · 创客松</span></div>
+              <div class="row"><span class="k">日 期</span><span>2026 · 04</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="eyebrow"><span class="bar"></span>π-WRITING-AGENT</div>
+            <h1 class="deck-title"><span class="pi">π</span>-writing<br/>-agent</h1>
+            <div class="deck-sub">从一个字开始</div>
+          </div>
+
+          <div style="font-family: 'Noto Serif SC', serif; font-weight: 300; font-style: italic; font-size: 30px; line-height: 1.55; color: #3D3D3D; border-top: 1px solid #0A0A0A; padding-top: 24px; margin-top: auto; max-width: 640px;">「卖墨的人,是在卖话语权。」 - 《Pi的赛博徽墨》第57章</div>
+        </div>
+
+        <div class="right pane-video" style="background:#000;">
+          <video autoplay muted loop playsinline preload="metadata" src="videos/mov1.mp4">
+          </video>
+
+          <div class="right-caption" style="z-index:3; bottom:150px;">
+             π-writing-agent: 用写代码的方式来完成艰巨的写作任务
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 2 — 作品介绍 (上下布局)                                 -->
+  <!-- ============================================================ -->
+  <section data-label="02 作品" class="s2-novel">
+    <div class="s2-top">
+      <img src="pic/tomatopage.png" alt="番茄网签约页面" class="novel-cover-full" />
+    </div>
+    <div class="s2-bottom">
+      <div class="novel-desc">
+        <p>小说简介: 带着一台发热量堪比暖炉的老旧Mac、几万行拼凑的"黑板架构"代码，前大厂社畜Dino一头扎进了黄山脚下的富庶古镇——黟县，参加一场名为"黑多岛"的极客黑客松。这里没有想象中的破败，只有5A景区的精致、儒雅好客的原住民，以及满怀"科技向善、重塑乡村"的硅谷派导师。在这两股耀眼且高尚的正能量夹击下，Dino发现自己那个随时会内存溢出、动不动就吐出奇怪JSON变量的AI写作Agent（Creative-pi），连启动都困难……</p>
+      </div>
+    </div>
+
+    <div class="deck-meta">
+      <span class="mark"><span class="dot"></span>π-WRITING-AGENT</span>
+      <span>02 / 05</span>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 3 - SSM 图表                                           -->
+  <!-- ============================================================ -->
+<section data-label="03 SSM图" style="background: #000000 !important;">
+  <div class="s3">
+    <div class="header">
+      <div class="eyebrow">03 / 原理</div>
+      <h2 class="slide-title">写作即状态空间模型</h2>
+      <div class="ssm-quote" style="font-size: 30px; color: #ffffff;">「那个模型，从第一天开始，就是一个关于话语权的东西。」 — 《Pi的赛博徽墨》第57章</div>
+    </div>
+
+    <div class="diagram-wrap">
+      <!-- SSM SVG - grayscale filtered via CSS -->
+      <svg viewBox="0 0 680 530" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Header text -->
+        <text x="40" y="38" style="font-size:16px;fill:#f0f0f0;font-family:'Noto Sans SC',sans-serif;font-weight:500;">写作即状态空间模型</text>
+
+        <rect x="40" y="118" width="600" height="0.5" fill="none" stroke="rgba(255,255,255,0.1)"/>
+
+        <!-- Left axis labels -->
+        <text x="22" y="196" text-anchor="middle" style="font-size:12px;fill:#ffffff;font-family:'Noto Sans SC',sans-serif;" transform="rotate(-90,22,196)">隐状态</text>
+        <text x="22" y="336" text-anchor="middle" style="font-size:12px;fill:#ffffff;font-family:'Noto Sans SC',sans-serif;" transform="rotate(-90,22,336)">可观测</text>
+
+        <!-- Chapter labels -->
+        <text x="185" y="140" text-anchor="middle" style="font-size:13px;fill:#ffffff;font-family:'Noto Sans SC',sans-serif;">第 t-1 章</text>
+        <text x="340" y="140" text-anchor="middle" style="font-size:13px;fill:#ffffff;font-family:'Noto Sans SC',sans-serif;">第 t 章</text>
+        <text x="495" y="140" text-anchor="middle" style="font-size:13px;fill:#ffffff;font-family:'Noto Sans SC',sans-serif;">第 t+1 章</text>
+
+        <!-- Input arrows (u) -->
+        <line x1="185" y1="136" x2="185" y2="152" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+        <line x1="340" y1="136" x2="340" y2="152" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+        <line x1="495" y1="136" x2="495" y2="152" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+
+        <!-- State boxes (hidden) - was purple, now dark grey with white border -->
+        <g>
+          <rect x="123" y="152" width="124" height="60" rx="8" fill="#1e1e1e" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+          <text x="185" y="175" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#d0d0d0;font-family:'Noto Serif SC',serif;font-weight:500;">s</text>
+          <text x="197" y="179" dominant-baseline="central" style="font-size:10px;fill:#888;">t-1</text>
+          <text x="185" y="196" text-anchor="middle" dominant-baseline="central" style="fill:#999;font-size:12px;font-family:'Noto Sans SC',sans-serif;">真相文件</text>
+        </g>
+        <g>
+          <rect x="278" y="152" width="124" height="60" rx="8" fill="#1e1e1e" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+          <text x="340" y="175" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#f0f0f0;font-family:'Noto Serif SC',serif;font-weight:500;">s</text>
+          <text x="352" y="179" dominant-baseline="central" style="font-size:10px;fill:#aaa;">t</text>
+          <text x="340" y="196" text-anchor="middle" dominant-baseline="central" style="fill:#bbb;font-size:12px;font-family:'Noto Sans SC',sans-serif;">真相文件</text>
+        </g>
+        <g>
+          <rect x="433" y="152" width="124" height="60" rx="8" fill="#1e1e1e" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+          <text x="495" y="175" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#d0d0d0;font-family:'Noto Serif SC',serif;font-weight:500;">s</text>
+          <text x="507" y="179" dominant-baseline="central" style="font-size:10px;fill:#888;">t+1</text>
+          <text x="495" y="196" text-anchor="middle" dominant-baseline="central" style="fill:#999;font-size:12px;font-family:'Noto Sans SC',sans-serif;">真相文件</text>
+        </g>
+
+        <!-- Horizontal arrows (continuity) -->
+        <line x1="247" y1="182" x2="276" y2="182" stroke="#ffffff" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="402" y1="182" x2="431" y2="182" stroke="#ffffff" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="262" y="176" text-anchor="middle" style="font-size:12px;fill:#ffffff;font-family:'Noto Serif SC',serif;font-weight:500;">/continuity</text>
+        <text x="417" y="176" text-anchor="middle" style="font-size:12px;fill:#ffffff;font-family:'Noto Serif SC',serif;font-weight:500;">/continuity</text>
+
+        <!-- Vertical arrows (/write) -->
+        <line x1="185" y1="212" x2="185" y2="272" stroke="#ffffff" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="340" y1="212" x2="340" y2="272" stroke="#ffffff" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="495" y1="212" x2="495" y2="272" stroke="#ffffff" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="196" y="246" style="font-size:12px;fill:#ffffff;font-family:'Noto Serif SC',serif;font-weight:500;">/write</text>
+        <text x="351" y="246" style="font-size:12px;fill:#ffffff;font-family:'Noto Serif SC',serif;font-weight:500;">/write</text>
+        <text x="506" y="246" style="font-size:12px;fill:#ffffff;font-family:'Noto Serif SC',serif;font-weight:500;">/write</text>
+
+        <!-- Observable boxes (prose) - was green, now lighter grey -->
+        <g>
+          <rect x="123" y="272" width="124" height="50" rx="8" fill="#141414" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>
+          <text x="185" y="290" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#bbb;font-family:'Noto Serif SC',serif;font-weight:500;">y</text>
+          <text x="195" y="294" dominant-baseline="central" style="font-size:10px;fill:#777;">t-1</text>
+          <text x="185" y="308" text-anchor="middle" dominant-baseline="central" style="fill:#777;font-size:12px;font-family:'Noto Sans SC',sans-serif;">章节散文</text>
+        </g>
+        <g>
+          <rect x="278" y="272" width="124" height="50" rx="8" fill="#141414" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+          <text x="340" y="290" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#e0e0e0;font-family:'Noto Serif SC',serif;font-weight:500;">y</text>
+          <text x="350" y="294" dominant-baseline="central" style="font-size:10px;fill:#aaa;">t</text>
+          <text x="340" y="308" text-anchor="middle" dominant-baseline="central" style="fill:#aaa;font-size:12px;font-family:'Noto Sans SC',sans-serif;">章节散文</text>
+        </g>
+        <g>
+          <rect x="433" y="272" width="124" height="50" rx="8" fill="#141414" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>
+          <text x="495" y="290" text-anchor="middle" dominant-baseline="central" style="font-size:13px;fill:#bbb;font-family:'Noto Serif SC',serif;font-weight:500;">y</text>
+          <text x="505" y="294" dominant-baseline="central" style="font-size:10px;fill:#777;">t+1</text>
+          <text x="495" y="308" text-anchor="middle" dominant-baseline="central" style="fill:#777;font-size:12px;font-family:'Noto Sans SC',sans-serif;">章节散文</text>
+        </g>
+
+        <rect x="40" y="340" width="600" height="0.5" fill="none" stroke="rgba(255,255,255,0.08)"/>
+
+        <!-- s_t components -->
+        <text x="40" y="362" style="font-size:13px;fill:#e0e0e0;font-family:'Noto Serif SC',serif;">s</text>
+        <text x="52" y="366" style="font-size:10px;fill:#888;">t</text>
+        <text x="58" y="362" style="font-size:13px;fill:#e0e0e0;font-family:'Noto Serif SC',serif;"> 的四个分量</text>
+
+        <g>
+          <rect x="40" y="374" width="134" height="32" rx="6" fill="#1a1a1a" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>
+          <text x="107" y="390" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#ccc;font-family:'Noto Sans SC',sans-serif;font-weight:500;">角色·概念</text>
+        </g>
+        <g>
+          <rect x="184" y="374" width="134" height="32" rx="6" fill="#1a1a1a" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>
+          <text x="251" y="390" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#ccc;font-family:'Noto Sans SC',sans-serif;font-weight:500;">伏笔·修辞</text>
+        </g>
+        <g>
+          <rect x="328" y="374" width="134" height="32" rx="6" fill="#1a1a1a" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>
+          <text x="395" y="390" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#ccc;font-family:'Noto Sans SC',sans-serif;font-weight:500;">大纲进度</text>
+        </g>
+        <g>
+          <rect x="472" y="374" width="168" height="32" rx="6" fill="#1a1a1a" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>
+          <text x="556" y="390" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#ccc;font-family:'Noto Sans SC',sans-serif;font-weight:500;">论证词汇一致性</text>
+        </g>
+
+        <rect x="40" y="432" width="600" height="0.5" fill="none" stroke="rgba(255,255,255,0.08)"/>
+      </svg>
+    </div>
+
+    <span class="slide-num" style="color:rgba(255,255,255,0.3);">03 / 04</span>
+  </div>
+</section>
+  <!-- SLIDE 4 - 案例 / 番茄网 (video LEFT)                          -->
+  <!-- ============================================================ -->
+  <section data-label="04 三个阶段">
+    <div class="split video-left">
+      <div class="pane-video stage-video">
+        <video autoplay muted loop playsinline preload="metadata" src="videos/mov3.mp4">
+        </video>
+      </div>
+
+      <div class="pane-text">
+        <div class="eyebrow"><span class="bar"></span>04 / 三个阶段</div>
+        <h2 class="title">π-writing-agent<br/>的三阶段。</h2>
+
+        <div class="stage-list">
+          <div class="stage-item">
+            <div class="stage-num">01-目前</div>
+            <div class="stage-content">
+              <div class="stage-name">长篇幅 · 短时间 · 稳定输出</div>
+              <div class="stage-desc">网络小说每日的更新</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-num">02-未来</div>
+            <div class="stage-content">
+              <div class="stage-name">专业知识内容输出</div>
+              <div class="stage-desc">结合财经分析、交易策略、时事、环境分析等。<br/>需要24小时,对特定关注点的高质量报告</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="stage-num">03-期望</div>
+            <div class="stage-content">
+              <div class="stage-name">Agentic Think Tank</div>
+              <div class="stage-desc">通过获取高质量的信息情报,通过稳定的、无幻觉推理链,提供智库级别的分析和建议。<br/>需要专门的本地部署、语意分析,特定的情报收集渠道和相关模型</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtitle">"信任是一种压缩协议。" - 《Pi的赛博徽墨》第60章</div>
+      </div>
+    </div>
+
+    <div class="deck-meta">
+      <span class="mark"><span class="dot"></span>π-WRITING-AGENT</span>
+      <span>04 / 05</span>
+    </div>
+  </section>
+
+<section data-label="05 实例阅览">
+    <div class="s6">
+      <div class="nv-head">
+        <div class="eyebrow"><span class="bar"></span>05 / 实机演示</div>
+        <h2 class="title" style="margin-bottom: 0;">实例阅览 · 26万字生成结果</h2>
+        <div class="nv-sub">[ PI-AGENT OUTPUT ] 162 章 · 单次生成 · cross-reference 全线贯通</div>
+      </div>
+
+      <div class="nv-shell">
+        <div class="nv-bar">
+          <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+          <span class="nv-label">~/novel/Pi的赛博徽墨 - 162 chapters</span>
+          <span class="nv-stat" id="nvStat">[ READY ]</span>
+        </div>
+
+        <div class="nv-meta">
+          <div><span>项目</span><b>Pi的赛博徽墨</b></div>
+          <div><span>章节</span><b>162</b></div>
+          <div><span>总字数</span><b id="nvTotal">0</b></div>
+          <div><span>生成者</span><b>π-writing-agent</b></div>
+          <div><span>状态</span><b>● 全本就绪</b></div>
+        </div>
+
+        <div class="nv-rail-wrap">
+          <div class="nv-axis"><span>§ 001</span><span>§ 081</span><span>§ 162</span></div>
+          <div class="nv-rail" id="nvRail">
+            <div class="nv-hist" id="nvHist"></div>
+            <div class="nv-cursor" id="nvCursor"></div>
+          </div>
+          <div class="nv-tip" id="nvTip">
+            <span class="tk" id="nvTipK">§ 000</span>
+            <span class="tt" id="nvTipT">-</span>
+            <span class="tc" id="nvTipC">0 chars</span>
+          </div>
+          <div class="nv-foot">
+            <span>← 在进度条上滑动鼠标 · 点击提取对应章节阅读 →</span>
+            <span id="nvHover">[ STANDBY ]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nv-reader" id="nvReader" aria-hidden="true">
+        <div class="nv-reader-inner">
+          <div class="nv-reader-bar">
+            <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+            <span class="nv-rlabel" id="nvRLabel">~/novel/000.md</span>
+            <span class="nv-rstat" id="nvRStat">[ STREAMING ]</span>
+            <button class="nv-close" id="nvClose">✕ 关闭卷宗</button>
+          </div>
+          <div class="nv-reader-meta">
+            <span>§ <b id="nvRId">000</b></span>
+            <span>/</span>
+            <span style="font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 600;" id="nvRTitle">-</span>
+            <span>/</span>
+            <span><b id="nvRChars">0</b> chars</span>
+            <span class="nv-spd" style="font-family: 'JetBrains Mono', monospace;">
+              <button data-spd="40">SLOW</button>
+              <button data-spd="15" class="on">NORM</button>
+              <button data-spd="4">FAST</button>
+              <button data-spd="0">ALL</button>
+            </span>
+          </div>
+          <div class="nv-reader-body" id="nvBody"></div>
+          <div class="nv-reader-foot">
+            <button class="nv-nav" id="nvPrev">← 上一章</button>
+            <div class="nv-prog"><i id="nvProg"></i></div>
+            <button class="nv-nav" id="nvNext">下一章 →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="deck-meta" style="top: auto; bottom: 56px; right: 100px; left: auto; z-index: 1;">
+      <span>05 / 05</span>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    /* ---------- 05. 实例阅览逻辑 ---------- */
+    const data = window.__NOVEL;
+    if (!data) return;
+    const { manifest, corpus } = data;
+    const total = manifest.reduce((a, c) => a + c.chars, 0);
+    document.getElementById('nvTotal').textContent = total.toLocaleString('en-US');
+
+    const rail = document.getElementById('nvRail');
+    const hist = document.getElementById('nvHist');
+    const cursor = document.getElementById('nvCursor');
+    const tip = document.getElementById('nvTip');
+    const tipK = document.getElementById('nvTipK');
+    const tipT = document.getElementById('nvTipT');
+    const tipC = document.getElementById('nvTipC');
+    const hover = document.getElementById('nvHover');
+    const stat = document.getElementById('nvStat');
+
+    const maxChars = Math.max(...manifest.map(m => m.chars));
+    manifest.forEach(m => {
+      const b = document.createElement('div');
+      b.className = 'bar';
+      b.style.height = (10 + (m.chars / maxChars) * 90) + '%';
+      b.dataset.i = m.i;
+      hist.appendChild(b);
+    });
+    const bars = hist.querySelectorAll('.bar');
+
+    function chapterFromX(x) {
+      const r = rail.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (x - r.left) / r.width));
+      const idx = Math.min(manifest.length - 1, Math.floor(frac * manifest.length));
+      return { idx, frac };
+    }
+
+    rail.addEventListener('mousemove', (e) => {
+      const { idx, frac } = chapterFromX(e.clientX);
+      const m = manifest[idx];
+      cursor.classList.add('on');
+      cursor.style.left = (frac * 100) + '%';
+      bars.forEach((b, i) => b.classList.toggle('on', i === idx));
+      tip.classList.add('on');
+      tipK.textContent = '§ ' + m.id;
+      tipT.textContent = m.title;
+      tipC.textContent = m.chars.toLocaleString('en-US') + ' 字';
+      const r = rail.getBoundingClientRect();
+      tip.style.left = (e.clientX - r.left) + 'px';
+      tip.style.top = '0px';
+      hover.textContent = '[ § ' + m.id + ' ↔ ' + m.title + ' ]';
+      stat.textContent = '[ HOVER ]';
+    });
+    rail.addEventListener('mouseleave', () => {
+      cursor.classList.remove('on');
+      tip.classList.remove('on');
+      bars.forEach(b => b.classList.remove('on'));
+      hover.textContent = '[ STANDBY ]';
+      stat.textContent = '[ READY ]';
+    });
+    rail.addEventListener('click', (e) => {
+      openReader(chapterFromX(e.clientX).idx);
+    });
+    bars.forEach((b, i) => b.addEventListener('click', (e) => { e.stopPropagation(); openReader(i); }));
+
+    // --- Reader Overlay ---
+    const reader = document.getElementById('nvReader');
+    const body = document.getElementById('nvBody');
+    let curIdx = 0, speed = 15, typeTimer = null, curText = '', pos = 0;
+
+    document.querySelectorAll('.nv-spd button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.nv-spd button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      speed = parseInt(b.dataset.spd, 10);
+      if (speed === 0) { pos = curText.length; render(); stopTyping(); document.getElementById('nvProg').style.width = '100%'; }
+      else if (!typeTimer && pos < curText.length) startTyping();
+    }));
+
+    function stopTyping() { if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; } }
+    function render() {
+      const paras = curText.slice(0, pos).split(/\n\n+/);
+      let html = '';
+      paras.forEach((p, i) => {
+        let content = p.replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+        if (i === paras.length - 1 && pos < curText.length) html += '<p>' + content + '<span class="nv-cur"></span></p>';
+        else html += '<p>' + content + '</p>';
+      });
+      body.innerHTML = html;
+      if (pos < curText.length) body.scrollTop = body.scrollHeight;
+      document.getElementById('nvProg').style.width = ((pos / Math.max(1, curText.length)) * 100) + '%';
+    }
+    function startTyping() {
+      stopTyping();
+      function tick() {
+        if (pos >= curText.length) { typeTimer = null; return; }
+        pos = Math.min(curText.length, pos + (speed <= 4 ? 4 : (speed <= 15 ? 2 : 1)));
+        render();
+        typeTimer = setTimeout(tick, speed);
+      }
+      tick();
+    }
+    function openReader(i) {
+      curIdx = i; const m = manifest[i]; curText = corpus[Number(m.id)]; pos = 0;
+      document.getElementById('nvRLabel').textContent = '~/novel/' + m.id + '.md';
+      document.getElementById('nvRId').textContent = m.id;
+      document.getElementById('nvRTitle').textContent = m.title;
+      document.getElementById('nvRChars').textContent = m.chars.toLocaleString('en-US');
+      body.innerHTML = ''; reader.classList.add('on');
+      if (speed === 0) { pos = curText.length; render(); } else startTyping();
+    }
+    function closeReader() { stopTyping(); reader.classList.remove('on'); }
+
+    document.getElementById('nvClose').addEventListener('click', closeReader);
+    document.getElementById('nvPrev').addEventListener('click', () => { if (curIdx > 0) openReader(curIdx - 1); });
+    document.getElementById('nvNext').addEventListener('click', () => { if (curIdx < manifest.length - 1) openReader(curIdx + 1); });
+  });
+  </script>
+
+</body>
+</html>
